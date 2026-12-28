@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高等数学（第六章）定积分的应用交互可视化实验平台</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <span class="brand-badge">第六章 · 定积分的应用</span>
+      <div class="header-titles">
+        <h1>定积分几何与生物物理应用交互实验平台</h1>
+        <p class="subtitle">面积微元 · 3D旋转体体积 · 生理曲线弧长 · 肌肉与心脏P-V环做功</p>
+      </div>
+    </div>
+    <nav class="tab-nav" id="mainTabs">
+      <button class="tab-btn active" data-tab="area">一、平面面积</button>
+      <button class="tab-btn" data-tab="volume">二、旋转体体积</button>
+      <button class="tab-btn" data-tab="arc">三、曲线弧长</button>
+      <button class="tab-btn" data-tab="physics">四、生物物理做功</button>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-accent" id="btnAutoDemo">▶ 自动演示</button>
+      <button class="btn btn-ghost" id="btnReset">重置</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <!-- TAB 1: AREA -->
+      <div id="ctrl-area" class="ctrl-group">
+        <section class="card">
+          <div class="card-title">1. 生物医学截面案例</div>
+          <div class="preset-grid" id="areaPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 区域类型与边界曲线</div>
+          <div class="seg-control" id="areaTypeSeg">
+            <button class="seg-btn active" data-type="X">X 型区域 (dx)</button>
+            <button class="seg-btn" data-type="Y">Y 型区域 (dy)</button>
+          </div>
+          <label class="field-label mt-8" id="areaFLabel">上/右曲线 f(x)</label>
+          <div class="expr-row">
+            <input type="text" id="areaF" class="text-input" value="2.2*sin(0.6*x)+2.5" />
+          </div>
+          <label class="field-label mt-6" id="areaGLabel">下/左曲线 g(x)</label>
+          <div class="expr-row">
+            <input type="text" id="areaG" class="text-input" value="0.25*(x-2.5)^2+0.6" />
+            <button class="btn btn-primary btn-sm" id="areaApply">应用</button>
+          </div>
+          <div class="error-msg hidden" id="areaErr"></div>
+
+          <div class="slider-block mt-8">
+            <div class="slider-head"><span>积分下限 a</span><span class="mono-val" id="areaAVal">0.00</span></div>
+            <input type="range" id="areaASlider" min="-4" max="6" step="0.1" value="0" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>积分上限 b</span><span class="mono-val" id="areaBVal">5.00</span></div>
+            <input type="range" id="areaBSlider" min="-2" max="8" step="0.1" value="5" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>微元条位置（竖条/横条）</span><span class="mono-val highlight" id="areaPosVal">2.50</span></div>
+            <input type="range" id="areaPosSlider" min="0" max="1" step="0.01" value="0.5" />
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: VOLUME -->
+      <div id="ctrl-volume" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 生物医学器械旋转体案例</div>
+          <div class="preset-grid" id="volPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 母线函数与旋转轴</div>
+          <div class="seg-control" id="volAxisSeg">
+            <button class="seg-btn active" data-axis="x">绕 x 轴旋转</button>
+            <button class="seg-btn" data-axis="y">绕 y 轴旋转</button>
+          </div>
+          <label class="field-label mt-8">母线函数 y = f(x) ≥ 0</label>
+          <div class="expr-row">
+            <span class="expr-prefix">f(x)=</span>
+            <input type="text" id="volExpr" class="text-input" value="1.2+0.45*sin(1.2*x)" />
+            <button class="btn btn-primary btn-sm" id="volApply">应用</button>
+          </div>
+          <div class="error-msg hidden" id="volErr"></div>
+
+          <div class="slider-block mt-8">
+            <div class="slider-head"><span>区间下限 a</span><span class="mono-val" id="volAVal">0.50</span></div>
+            <input type="range" id="volASlider" min="0" max="5" step="0.1" value="0.5" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>区间上限 b</span><span class="mono-val" id="volBVal">5.50</span></div>
+            <input type="range" id="volBSlider" min="0.5" max="7" step="0.1" value="5.5" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>3D 观察视角</span><span class="mono-val" id="volYawVal">32°</span></div>
+            <input type="range" id="volYawSlider" min="-75" max="75" step="1" value="32" />
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: ARC LENGTH -->
+      <div id="ctrl-arc" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 生理曲线 / 介入路径案例</div>
+          <div class="preset-grid" id="arcPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 曲线方程与折线逼近</div>
+          <div class="seg-control" id="arcModeSeg">
+            <button class="seg-btn active" data-mode="explicit">显式 y = f(x)</button>
+            <button class="seg-btn" data-mode="param">参数 (x(t), y(t))</button>
+          </div>
+          <div id="arcExplicitBox" class="mt-8">
+            <label class="field-label">曲线函数 y = f(x)</label>
+            <div class="expr-row">
+              <input type="text" id="arcExpr" class="text-input" value="0.9*sin(0.9*x)" />
+              <button class="btn btn-primary btn-sm" id="arcApply">应用</button>
+            </div>
+          </div>
+          <div id="arcParamBox" class="mt-8 hidden">
+            <label class="field-label">x(t) =</label>
+            <input type="text" id="arcXExpr" class="text-input" value="t-0.6*sin(t)" />
+            <label class="field-label mt-6">y(t) =</label>
+            <div class="expr-row">
+              <input type="text" id="arcYExpr" class="text-input" value="1.2-0.8*cos(t)" />
+              <button class="btn btn-primary btn-sm" id="arcApplyP">应用</button>
+            </div>
+          </div>
+          <div class="error-msg hidden" id="arcErr"></div>
+
+          <div class="slider-block mt-8">
+            <div class="slider-head"><span>起点 a</span><span class="mono-val" id="arcAVal">0.00</span></div>
+            <input type="range" id="arcASlider" min="-3" max="5" step="0.1" value="0" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>终点 b</span><span class="mono-val" id="arcBVal">6.00</span></div>
+            <input type="range" id="arcBSlider" min="0.5" max="8" step="0.1" value="6" />
+          </div>
+          <div class="slider-block mt-6">
+            <div class="slider-head"><span>折线分段数 n（观察逼近弧长）</span><span class="mono-val highlight" id="arcNVal">8</span></div>
+            <input type="range" id="arcNSlider" min="2" max="80" step="1" value="8" />
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: PHYSICS WORK -->
+      <div id="ctrl-physics" class="ctrl-group hidden">
+        <section class="card">
+          <div class="card-title">1. 生物力学 / 生物物理模型</div>
+          <div class="preset-grid" id="phyPresets"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">2. 模型参数与自定义函数</div>
+          <div id="phyCustomBox">
+            <label class="field-label">变力函数 F(x)（牛顿 N）</label>
+            <div class="expr-row">
+              <input type="text" id="phyExpr" class="text-input" value="80*sin(0.5*x)+25*x*exp(-0.35*x)" />
+              <button class="btn btn-primary btn-sm" id="phyApply">应用</button>
+            </div>
+            <div class="error-msg hidden" id="phyErr"></div>
+            <div class="slider-block mt-8">
+              <div class="slider-head"><span>位移起点 a (m)</span><span class="mono-val" id="phyAVal">0.00</span></div>
+              <input type="range" id="phyASlider" min="0" max="4" step="0.1" value="0" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>位移终点 b (m)</span><span class="mono-val" id="phyBVal">5.00</span></div>
+              <input type="range" id="phyBSlider" min="0.5" max="8" step="0.1" value="5" />
+            </div>
+          </div>
+
+          <div id="phyPVBox" class="hidden">
+            <div class="slider-block">
+              <div class="slider-head"><span>舒张末容积 EDV (mL)</span><span class="mono-val" id="pvEdvVal">120</span></div>
+              <input type="range" id="pvEdvSlider" min="90" max="160" step="2" value="120" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>收缩末容积 ESV (mL)</span><span class="mono-val" id="pvEsvVal">50</span></div>
+              <input type="range" id="pvEsvSlider" min="25" max="85" step="2" value="50" />
+            </div>
+            <div class="slider-block mt-6">
+              <div class="slider-head"><span>峰值收缩压 P_max (mmHg)</span><span class="mono-val highlight" id="pvPmaxVal">120</span></div>
+              <input type="range" id="pvPmaxSlider" min="80" max="175" step="5" value="120" />
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Center Stage -->
+    <section class="stage">
+      <!-- Area Canvas -->
+      <div id="stage-area" class="stage-stack">
+        <div class="canvas-card full-canvas-card">
+          <div class="canvas-bar">
+            <span class="canvas-title">两条曲线围成平面区域与面积微元 dA（竖条 / 横条）</span>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot dot-teal"></i>f 曲线</span>
+              <span class="legend-item"><i class="dot dot-blue"></i>g 曲线</span>
+              <span class="legend-item"><i class="dot dot-rose"></i>面积微元 dA</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="areaCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Volume Canvases (2D + 3D) -->
+      <div id="stage-volume" class="stage-stack hidden">
+        <div class="canvas-row">
+          <div class="canvas-card half-card">
+            <div class="canvas-bar">
+              <span class="canvas-title">2D 母线截面与体积微元 dV</span>
+              <span class="hint-text">蓝色：旋转截面</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="vol2DCanvas"></canvas></div>
+          </div>
+          <div class="canvas-card half-card">
+            <div class="canvas-bar">
+              <span class="canvas-title">3D 旋转体立体投影视图</span>
+              <span class="hint-text">支持拖动左侧视角滑块旋转</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="vol3DCanvas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arc Length Canvas -->
+      <div id="stage-arc" class="stage-stack hidden">
+        <div class="canvas-card full-canvas-card">
+          <div class="canvas-bar">
+            <span class="canvas-title">平面曲线与分段折线逼近（对比曲线弧长 vs 端点直线距离）</span>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot dot-teal"></i>光滑曲线</span>
+              <span class="legend-item"><i class="dot dot-rose"></i>n 段折线逼近</span>
+              <span class="legend-item"><i class="dot dot-amber"></i>端点直线距离</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="arcCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Physics Work Canvas -->
+      <div id="stage-physics" class="stage-stack hidden">
+        <div class="canvas-card full-canvas-card">
+          <div class="canvas-bar">
+            <span class="canvas-title" id="phyCanvasTitle">变力-位移曲线下面积 = 变力做功 W = ∫F(x)dx</span>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot dot-rose"></i>力 / 压力曲线</span>
+              <span class="legend-item"><i class="dot dot-teal"></i>做功面积 W</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="phyCanvas"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector">
+      <!-- Area Inspector -->
+      <div id="info-area" class="info-group">
+        <section class="card">
+          <div class="card-title">面积数值计算面板</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">围成总面积 S</div>
+              <div class="kpi-value" id="areaTotalVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-rose">
+              <div class="kpi-label">当前微元高度 |f−g|</div>
+              <div class="kpi-value" id="areaStripVal">0.0000</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="areaFormula">S = ∫ₐᵇ |f(x) − g(x)| dx</div>
+          <div class="verify-banner mt-8" id="areaNote"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">专业背景解读</div>
+          <div class="bio-box" id="areaBio"></div>
+        </section>
+      </div>
+
+      <!-- Volume Inspector -->
+      <div id="info-volume" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">圆盘法与壳层法双重校验</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">圆盘法体积 V_disk</div>
+              <div class="kpi-value" id="volDiskVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-blue">
+              <div class="kpi-label">壳层法体积 V_shell</div>
+              <div class="kpi-value" id="volShellVal">0.0000</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="volFormula">V = ∫ₐᵇ π [f(x)]² dx</div>
+          <div class="verify-banner mt-8" id="volVerify">✓ 圆盘法与壳层法计算一致，相对误差 &lt; 0.1%</div>
+        </section>
+        <section class="card">
+          <div class="card-title">生物医学器械背景</div>
+          <div class="bio-box" id="volBio"></div>
+        </section>
+      </div>
+
+      <!-- Arc Inspector -->
+      <div id="info-arc" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">弧长与拉直长度对比</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label">精确弧长 s</div>
+              <div class="kpi-value" id="arcExactVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-rose">
+              <div class="kpi-label">n 段折线总长 Lₙ</div>
+              <div class="kpi-value" id="arcPolyVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-amber">
+              <div class="kpi-label">端点直线距离 d</div>
+              <div class="kpi-value" id="arcChordVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-dark">
+              <div class="kpi-label">弯曲迂曲度 s / d</div>
+              <div class="kpi-value" id="arcRatioVal">1.000</div>
+            </div>
+          </div>
+          <div class="verify-banner mt-8" id="arcVerify"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">生理曲线背景</div>
+          <div class="bio-box" id="arcBio"></div>
+        </section>
+      </div>
+
+      <!-- Physics Inspector -->
+      <div id="info-physics" class="info-group hidden">
+        <section class="card">
+          <div class="card-title">生物物理做功数值面板</div>
+          <div class="kpi-grid">
+            <div class="kpi-box kpi-primary">
+              <div class="kpi-label" id="phyWLabel">变力做功 W</div>
+              <div class="kpi-value" id="phyWorkVal">0.0000</div>
+            </div>
+            <div class="kpi-box kpi-amber">
+              <div class="kpi-label" id="phyAvgLabel">平均力 / 射血分数</div>
+              <div class="kpi-value" id="phyAvgVal">0.0000</div>
+            </div>
+          </div>
+          <div class="formula-box mt-8" id="phyFormula">W = ∫ₐᵇ F(x) dx</div>
+          <div class="verify-banner mt-8" id="phyNote"></div>
+        </section>
+        <section class="card">
+          <div class="card-title">生物力学 / 生理学意义</div>
+          <div class="bio-box" id="phyBio"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <script src="math-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
